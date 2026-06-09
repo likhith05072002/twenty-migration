@@ -2,84 +2,83 @@
 
 Custom add-on apps for [Twenty CRM](https://twenty.com) — built and maintained by **Cocolevio**.
 
-Each package is a standalone Twenty App. Deploy individually to any client's Twenty CRM instance.
+Each package is a standalone Twenty App. Deploy individually to any client's Twenty CRM instance. Mix and match per client.
 
 ---
 
 ## Packages
 
-| Package | Description | Version |
-|---|---|---|
-| [email-campaigns](packages/email-campaigns/) | Email campaigns, deals, leads, LinkedIn scraper, Google Places bulk leads | 0.27.70 |
+| Package | Description | Objects | Logic Functions | UI Panels |
+|---|---|---|---|---|
+| [email-campaigns](packages/email-campaigns/) | Multi-account email campaigns, Outlook drafts, send logs | 3 | 11 | 5 |
+| [deals-pipeline](packages/deals-pipeline/) | Deal tracking with stages, kanban, company/person relations | 1 | 0 | 0 |
+| [lead-management](packages/lead-management/) | Lead lists, groups, segmentation, dashboard | 2 | 4 | 1 |
+| [linkedin-leads](packages/linkedin-leads/) | LinkedIn lead search, validation, CRM push | 1 | 4 | 1 |
+| [google-places-leads](packages/google-places-leads/) | AI business discovery (Perplexity), scoring, CRM push | 2 | 5 | 1 |
 
 ---
 
-## How It Works
-
-Each folder under `packages/` is a self-contained Twenty App:
-- Has its own `package.json`, source code, and config
-- Builds independently with `yarn twenty build`
-- Deploys independently to any Twenty CRM instance
-- No modifications to base Twenty — installs via the app system
+## Repository Structure
 
 ```
 packages/
-├── email-campaigns/     # Full CRM add-on suite
-│   ├── package.json
-│   ├── src/
-│   │   ├── objects/              # Custom CRM objects
-│   │   ├── logic-functions/      # Server-side API endpoints
-│   │   ├── front-components/     # UI panels
-│   │   ├── fields/              # Relation fields
-│   │   ├── views/               # Data views
-│   │   ├── navigation-menu-items/
-│   │   └── page-layouts/
-│   └── README.md
-└── (future packages go here)
+├── email-campaigns/       # Email campaign builder + analytics
+├── deals-pipeline/        # Sales pipeline + kanban
+├── lead-management/       # Lead lists + groups + dashboard
+├── linkedin-leads/        # LinkedIn scraper
+└── google-places-leads/   # AI-powered local business discovery
 ```
+
+Each package has its own `package.json`, `application-config.ts`, and source code. They deploy as **separate apps** on a client's Twenty instance — no conflicts, no dependencies between packages.
 
 ---
 
 ## Deploying to a Client
 
-Each client runs their own Twenty CRM instance. They give you an API key — you deploy remotely.
+Each client runs their own Twenty CRM. They provide an API key — you deploy remotely.
 
-### First-time setup
+### Setup a client
 
 ```bash
-cd packages/email-campaigns
+cd packages/email-campaigns    # or any package
 yarn install
-```
 
-### Add a client remote
-
-```bash
 yarn twenty remote add <client-name> \
   --api-key <CLIENT_API_KEY> \
   --api-url <CLIENT_TWENTY_URL>
 ```
 
-### Build and deploy
+### Deploy one package
 
 ```bash
-# Build
 yarn twenty build
-
-# Deploy to one client
 yarn twenty deploy --remote <client-name>
-
-# Install on their instance
 yarn twenty install --remote <client-name>
 ```
 
-### Deploy to multiple clients
+### Deploy all packages to a client
 
 ```bash
-yarn twenty build
+for pkg in email-campaigns deals-pipeline lead-management linkedin-leads google-places-leads; do
+  echo "Deploying $pkg..."
+  cd packages/$pkg
+  yarn twenty build
+  yarn twenty deploy --remote <client-name>
+  cd ../..
+done
+```
 
-for client in acme beta gamma; do
-  echo "Deploying to $client..."
-  yarn twenty deploy --remote $client
+### Per-client package selection
+
+Client A gets free tier:
+```bash
+cd packages/deals-pipeline && yarn twenty deploy --remote client-a
+```
+
+Client B gets premium:
+```bash
+for pkg in email-campaigns deals-pipeline lead-management google-places-leads; do
+  cd packages/$pkg && yarn twenty build && yarn twenty deploy --remote client-b && cd ../..
 done
 ```
 
@@ -92,27 +91,7 @@ cd packages
 npx create-twenty-app <package-name>
 ```
 
-Each new package gets its own folder, its own UUIDs, and deploys as a separate app on the client's instance. Multiple packages can coexist on the same Twenty instance.
-
----
-
-## Package Details
-
-### email-campaigns
-
-Full CRM add-on suite with 5 modules:
-
-| Module | What it does |
-|---|---|
-| **Email Campaigns** | HTML campaign editor, multi-account sending (Microsoft Graph), Outlook drafts, send logs |
-| **Deals & Pipeline** | Deal tracking with stages, amounts, kanban view, company/person relations |
-| **Lead Management** | Lead lists, groups, segmentation, dashboard |
-| **LinkedIn Leads** | Search, validate, and push LinkedIn leads to CRM |
-| **Google Places Leads** | AI-powered business discovery (Perplexity Sonar), geocoding (Nominatim), scoring, CRM push |
-
-**9** objects, **24** logic functions, **8** front components, **4** fields, **9** views
-
-See [packages/email-campaigns/README.md](packages/email-campaigns/README.md) for full details.
+Each package gets its own UUIDs and deploys independently. Multiple packages coexist on the same Twenty instance.
 
 ---
 
