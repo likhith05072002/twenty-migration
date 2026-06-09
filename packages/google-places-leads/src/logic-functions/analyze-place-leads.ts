@@ -40,28 +40,28 @@ to expensive SaaS tools. Revenue: one-time implementation fee + optional monthly
 
 IDEAL TARGET:
 - Services company: IT agency, MSP, software consultancy, marketing agency, recruiting firm
-- 10–300 employees, revenue $1M–$50M
+- 10-300 employees, revenue $1M-$50M
 - Paying per-seat SaaS tools that scale with headcount
 - No large in-house DevOps team that would self-host for free
 
-HARD DISQUALIFIERS (score 0–20 max):
+HARD DISQUALIFIERS (score 0-20 max):
 - SaaS or software product company
 - 500+ employees
 - Pure VC/PE/investment firm
 
 TOOL DECISION:
-• Client pipeline, outbound sales → Twenty CRM (replaces HubSpot/Salesforce)
-• Delivers software/IT projects → Plane (replaces Jira/Linear/Asana)
-• Customer support tickets → Chatwoot (replaces Zendesk/Intercom)
-• Email marketing → Listmonk (replaces Mailchimp/ActiveCampaign)
-• Heavy internal docs → AppFlowy (replaces Notion/Confluence)`;
+- Client pipeline, outbound sales -> Twenty CRM (replaces HubSpot/Salesforce)
+- Delivers software/IT projects -> Plane (replaces Jira/Linear/Asana)
+- Customer support tickets -> Chatwoot (replaces Zendesk/Intercom)
+- Email marketing -> Listmonk (replaces Mailchimp/ActiveCampaign)
+- Heavy internal docs -> AppFlowy (replaces Notion/Confluence)`;
 
 async function analyzeOne(lead: PlaceLead): Promise<AiAnalysis | null> {
   const prompt = `You are a senior BD analyst. Research this company using web search and produce a structured BD analysis.
 
 COMPANY:
 - Name: ${lead.name}
-- Website: ${lead.website || 'Not available — please search for it'}
+- Website: ${lead.website || 'Not available - please search for it'}
 - Location: ${lead.businessAddress || 'Unknown'}
 - Category: ${lead.categories || 'General Business'}
 
@@ -69,9 +69,9 @@ ${COCOLEVIO_CONTEXT}
 
 STEPS:
 1. Search web: what they do, employee count, revenue, SaaS tools they likely use (job postings/LinkedIn), services vs product company?
-2. Score 0–100: +30 services co 10-300 emp, +20 evidence of SaaS tool, +20 fast growth, +15 $1M-$30M rev, +15 no big eng team; −30 SaaS product co, −20 500+ emp
+2. Score 0-100: +30 services co 10-300 emp, +20 evidence of SaaS tool, +20 fast growth, +15 $1M-$30M rev, +15 no big eng team; -30 SaaS product co, -20 500+ emp
 3. Pick ONE tool from the decision tree above
-4. Write pitch: specific observation → exact SaaS named → concrete outcome
+4. Write pitch: specific observation -> exact SaaS named -> concrete outcome
 
 Return ONLY valid JSON (no markdown):
 {
@@ -112,7 +112,6 @@ Return ONLY valid JSON (no markdown):
     const data = (await resp.json()) as { choices: Array<{ message: { content: string } }> };
     let raw = data.choices?.[0]?.message?.content?.trim() ?? '{}';
 
-    // Strip markdown fences if present
     if (raw.includes('```json')) raw = raw.split('```json')[1].split('```')[0].trim();
     else if (raw.includes('```')) raw = raw.split('```')[1].split('```')[0].trim();
 
@@ -133,7 +132,6 @@ const handler = async (event: RoutePayload<Payload>) => {
   let leads: PlaceLead[];
 
   if (placeLeadIds?.length) {
-    // Analyze specific leads
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const result = await (client.query as any)({
       googlePlaceLeads: {
@@ -148,7 +146,6 @@ const handler = async (event: RoutePayload<Payload>) => {
       (e: { node: PlaceLead }) => e.node,
     );
   } else {
-    // Analyze up to 10 PENDING leads
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const result = await (client.query as any)({
       googlePlaceLeads: {

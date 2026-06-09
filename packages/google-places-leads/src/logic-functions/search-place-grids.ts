@@ -26,7 +26,6 @@ const handler = async (event: RoutePayload<Payload>) => {
 
   const client = new CoreApiClient();
 
-  // Fetch grid records to get city name
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const gridResult = await (client.query as any)({
     googlePlaceGrids: {
@@ -51,7 +50,6 @@ const handler = async (event: RoutePayload<Payload>) => {
 
   const cityName = grids[0].cityName || 'the selected area';
 
-  // Fetch existing leads for dedup by name
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const existingResult = await (client.query as any)({
     googlePlaceLeads: {
@@ -65,7 +63,6 @@ const handler = async (event: RoutePayload<Payload>) => {
       .filter(Boolean),
   );
 
-  // Search with Perplexity Sonar
   const searchLimit = Math.min(limit, 60);
   const prompt = `Find real, currently operating ${query} businesses located in ${cityName}.
 
@@ -103,11 +100,9 @@ Rules:
       const data = (await resp.json()) as { choices: Array<{ message: { content: string } }> };
       let raw = data.choices?.[0]?.message?.content?.trim() ?? '[]';
 
-      // Strip markdown fences
       if (raw.includes('```json')) raw = raw.split('```json')[1].split('```')[0].trim();
       else if (raw.includes('```')) raw = raw.split('```')[1].split('```')[0].trim();
 
-      // Extract JSON array even if there's surrounding text
       const arrMatch = raw.match(/\[[\s\S]*\]/);
       if (arrMatch) raw = arrMatch[0];
 
@@ -136,7 +131,6 @@ Rules:
               businessAddress: biz.address ?? '',
               website: biz.website ?? '',
               phone: biz.phone ?? '',
-              // Use a stable synthetic ID for dedup
               googlePlaceId: `perplexity_${cityName.replace(/\s/g, '_')}_${idx++}_${Date.now()}`,
               searchQuery: query.trim(),
               cityName,
@@ -160,7 +154,6 @@ Rules:
     }
   }
 
-  // Update grid statuses
   for (const grid of grids) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (client.mutation as any)({
@@ -180,7 +173,7 @@ Rules:
     newCount: allNewLeads.length,
     totalFound: businesses.length,
     gridsSearched: grids.length,
-    message: `Found ${businesses.length} ${query} in ${cityName} — ${allNewLeads.length} new leads added`,
+    message: `Found ${businesses.length} ${query} in ${cityName} \u2014 ${allNewLeads.length} new leads added`,
   };
 };
 

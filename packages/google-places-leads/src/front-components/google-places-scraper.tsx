@@ -51,7 +51,7 @@ function scoreColor(score: number) {
 
 function truncate(s: string | undefined, n: number) {
   if (!s) return '';
-  return s.length > n ? s.slice(0, n) + '…' : s;
+  return s.length > n ? s.slice(0, n) + '\u2026' : s;
 }
 
 // ── City list ─────────────────────────────────────────────────────────────
@@ -325,16 +325,12 @@ const ALL_CITIES = [
 // ── Component ─────────────────────────────────────────────────────────────
 
 const GooglePlacesScraper = () => {
-  // City / Grid state
-  // cityInput = confirmed city sent to API (set on selection or kept as typed)
-  // filterText = what the user is currently typing (drives the dropdown list)
   const [cityInput, setCityInput] = useState('');
   const [filterText, setFilterText] = useState('');
   const [showCityDropdown, setShowCityDropdown] = useState(false);
   const [selectedCityIndex, setSelectedCityIndex] = useState(-1);
   const cityBlurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Always derived from filterText — no stale-state risk
   const term = filterText.trim().toLowerCase();
   const filteredCities = term
     ? ALL_CITIES.filter(c => c.name.toLowerCase().includes(term))
@@ -344,22 +340,18 @@ const GooglePlacesScraper = () => {
   const [gridsLoading, setGridsLoading] = useState(false);
   const [gridMsg, setGridMsg] = useState('');
 
-  // Search state
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(60);
   const [searching, setSearching] = useState(false);
   const [searchMsg, setSearchMsg] = useState('');
 
-  // Results state
   const [leads, setLeads] = useState<PlaceLead[]>([]);
   const [leadsLoading, setLeadsLoading] = useState(false);
 
-  // Analysis state
   const [analyzingIds, setAnalyzingIds] = useState<Set<string>>(new Set());
   const [analyzingAll, setAnalyzingAll] = useState(false);
   const [analyzeMsg, setAnalyzeMsg] = useState('');
 
-  // Push state
   const [pushing, setPushing] = useState(false);
   const [minScore, setMinScore] = useState(60);
   const [pushMsg, setPushMsg] = useState('');
@@ -387,22 +379,21 @@ const GooglePlacesScraper = () => {
     }
   }, [leads.length, searching]);
 
-  // Load leads initially if any exist
   useEffect(() => {
     const init = async () => {
       try {
         const data = await callAppRoute('/places/get-leads', {}) as LeadsResult;
         setLeads(data.leads ?? []);
       } catch {
-        // no leads yet, that's fine
+        // no leads yet
       }
     };
     void init();
   }, []);
 
   const handleCityInput = (value: string) => {
-    setFilterText(value);   // drives the filter — always current
-    setCityInput(value);    // kept in sync so API call uses latest typed value too
+    setFilterText(value);
+    setCityInput(value);
     setShowCityDropdown(true);
     setSelectedCityIndex(-1);
   };
@@ -479,7 +470,6 @@ const GooglePlacesScraper = () => {
         setError(res.error ?? 'Search failed');
       } else {
         setSearchMsg(res.message);
-        // Reload leads
         const data = await callAppRoute('/places/get-leads', {}) as LeadsResult;
         setLeads(data.leads ?? []);
       }
@@ -497,7 +487,6 @@ const GooglePlacesScraper = () => {
       const res = await callAppRoute('/places/analyze-leads', { placeLeadIds: [leadId] }) as AnalyzeResult;
       if (!res.success) setError(res.error ?? 'Analysis failed');
       else {
-        // Update the single lead in state
         const data = await callAppRoute('/places/get-leads', {}) as LeadsResult;
         setLeads(data.leads ?? []);
       }
@@ -527,7 +516,6 @@ const GooglePlacesScraper = () => {
       } catch {
         // continue
       }
-      // Refresh leads after each batch
       try {
         const data = await callAppRoute('/places/get-leads', {}) as LeadsResult;
         setLeads(data.leads ?? []);
@@ -536,7 +524,7 @@ const GooglePlacesScraper = () => {
       }
     }
 
-    setAnalyzeMsg(`Analysis complete — ${totalAnalyzed} companies analyzed`);
+    setAnalyzeMsg(`Analysis complete \u2014 ${totalAnalyzed} companies analyzed`);
     setAnalyzingAll(false);
   };
 
@@ -566,8 +554,6 @@ const GooglePlacesScraper = () => {
     title: { fontSize: '20px', fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' },
     subtitle: { fontSize: '12px', color: '#64748b', marginTop: '3px' },
     actions: { display: 'flex', gap: '8px', flexWrap: 'wrap' as const, alignItems: 'center' },
-
-    // Buttons
     btn: (color: string, disabled = false) => ({
       background: disabled ? '#e5e7eb' : color,
       color: disabled ? '#9ca3af' : '#fff',
@@ -591,17 +577,11 @@ const GooglePlacesScraper = () => {
       cursor: disabled ? 'not-allowed' : 'pointer',
       whiteSpace: 'nowrap' as const,
     }) as React.CSSProperties,
-
-    // Cards / panels
     card: { background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '14px 16px', marginBottom: '14px' },
     cardTitle: { fontSize: '12px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' as const, letterSpacing: '0.05em', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' },
-    stepBadge: (n: number) => ({ background: '#3b82f6', color: '#fff', borderRadius: '50%', width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 700, flexShrink: 0 }),
-
-    // Inputs
+    stepBadge: (_n: number) => ({ background: '#3b82f6', color: '#fff', borderRadius: '50%', width: '18px', height: '18px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 700, flexShrink: 0 }),
     input: { border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px 10px', fontSize: '13px', color: '#374151', background: '#fff', outline: 'none', flex: 1 } as React.CSSProperties,
     row: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' as const },
-
-    // Grid squares
     gridWrap: { display: 'flex', flexWrap: 'wrap' as const, gap: '3px', maxWidth: '380px' },
     gridSquare: (selected: boolean, searched: boolean) => ({
       width: '36px', height: '36px',
@@ -613,17 +593,11 @@ const GooglePlacesScraper = () => {
       cursor: 'pointer', fontSize: '10px', fontWeight: 700,
       userSelect: 'none' as const,
     }) as React.CSSProperties,
-
-    // Stats bar
     statsBar: { display: 'flex', gap: '10px', marginBottom: '12px', flexWrap: 'wrap' as const },
     statCard: (color: string, bg: string) => ({ background: bg, border: `1px solid ${color}30`, borderRadius: '8px', padding: '8px 14px', textAlign: 'center' as const, minWidth: '80px' }),
     statNum: (color: string) => ({ fontSize: '20px', fontWeight: 800, color, lineHeight: 1 }),
     statLabel: { fontSize: '11px', color: '#64748b', marginTop: '2px' },
-
-    // Messages
     msg: (color: string, bg: string) => ({ background: bg, border: `1px solid ${color}30`, borderRadius: '8px', padding: '9px 12px', fontSize: '12px', color, marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }),
-
-    // Table
     tableWrap: { background: '#fff', border: '1px solid #e2e8f0', borderRadius: '10px', overflow: 'hidden' as const },
     th: { textAlign: 'left' as const, padding: '9px 12px', fontSize: '10px', fontWeight: 700, color: '#64748b', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', textTransform: 'uppercase' as const, letterSpacing: '0.04em' },
     td: { padding: '9px 12px', fontSize: '12px', color: '#374151', borderBottom: '1px solid #f1f5f9', verticalAlign: 'top' as const },
@@ -634,11 +608,10 @@ const GooglePlacesScraper = () => {
 
   return (
     <div style={s.wrap}>
-      {/* Header */}
       <div style={s.header}>
         <div>
-          <div style={s.title}>📍 Google Places Bulk Leads</div>
-          <div style={s.subtitle}>Scrape businesses from Google Places + AI Cocolevio scoring</div>
+          <div style={s.title}>Google Places Bulk Leads</div>
+          <div style={s.subtitle}>Discover businesses via AI-powered grid search + scoring</div>
         </div>
         <div style={s.actions}>
           <button
@@ -646,42 +619,39 @@ const GooglePlacesScraper = () => {
             onClick={handleAnalyzeAll}
             disabled={analyzingAll || pendingCount === 0}
           >
-            {analyzingAll ? '⏳' : '🧠'} {analyzingAll ? 'Analyzing…' : `Analyze All (${pendingCount})`}
+            {analyzingAll ? 'Analyzing\u2026' : `Analyze All (${pendingCount})`}
           </button>
           <button
             style={s.btn('linear-gradient(135deg,#10b981,#059669)', pushing || stats.pushable === 0)}
             onClick={handlePush}
             disabled={pushing || stats.pushable === 0}
           >
-            {pushing ? '⏳' : '🚀'} {pushing ? 'Pushing…' : `Push to CRM (${stats.pushable})`}
+            {pushing ? 'Pushing\u2026' : `Push to CRM (${stats.pushable})`}
           </button>
         </div>
       </div>
 
-      {/* Error / messages */}
       {error && (
         <div style={s.msg('#dc2626', '#fef2f2')}>
-          ⚠️ {error}
-          <button onClick={() => setError('')} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontWeight: 700, fontSize: '14px' }}>✕</button>
+          {error}
+          <button onClick={() => setError('')} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontWeight: 700, fontSize: '14px' }}>x</button>
         </div>
       )}
-      {searchMsg && !error && <div style={s.msg('#0369a1', '#eff6ff')}>🔍 {searchMsg}</div>}
-      {analyzeMsg && !error && <div style={s.msg('#7c3aed', '#faf5ff')}>🧠 {analyzeMsg}</div>}
-      {pushMsg && !error && <div style={s.msg('#15803d', '#f0fdf4')}>🚀 {pushMsg}</div>}
-      {gridMsg && !error && <div style={s.msg('#0369a1', '#eff6ff')}>📍 {gridMsg}</div>}
+      {searchMsg && !error && <div style={s.msg('#0369a1', '#eff6ff')}>{searchMsg}</div>}
+      {analyzeMsg && !error && <div style={s.msg('#7c3aed', '#faf5ff')}>{analyzeMsg}</div>}
+      {pushMsg && !error && <div style={s.msg('#15803d', '#f0fdf4')}>{pushMsg}</div>}
+      {gridMsg && !error && <div style={s.msg('#0369a1', '#eff6ff')}>{gridMsg}</div>}
 
-      {/* Step 1: City */}
       <div style={s.card}>
         <div style={s.cardTitle}>
           <span style={s.stepBadge(1)}>1</span> Select City
         </div>
         <div style={s.row}>
-          {/* City autocomplete */}
           <div style={{ position: 'relative', flex: 1 }}>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
               <input
                 style={{ ...s.input, paddingRight: filterText ? '28px' : '10px' }}
-                placeholder="Search for a city…"
+                placeholder="Search for a city\u2026"
                 value={filterText}
                 onChange={e => handleCityInput(e.target.value)}
                 onKeyDown={handleCityKeyDown}
@@ -699,7 +669,7 @@ const GooglePlacesScraper = () => {
                   onClick={() => { setFilterText(''); setCityInput(''); setShowCityDropdown(false); }}
                   style={{ position: 'absolute', right: '8px', background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8', fontSize: '14px', lineHeight: 1, padding: 0 }}
                   tabIndex={-1}
-                >×</button>
+                >x</button>
               )}
             </div>
 
@@ -744,12 +714,11 @@ const GooglePlacesScraper = () => {
             onClick={handleLoadGrids}
             disabled={gridsLoading || !cityInput.trim()}
           >
-            {gridsLoading ? '⏳ Loading…' : '📍 Load Grids'}
+            {gridsLoading ? 'Loading\u2026' : 'Load Grids'}
           </button>
         </div>
       </div>
 
-      {/* Step 2: Grid selection + Search */}
       {grids.length > 0 && (
         <div style={s.card}>
           <div style={s.cardTitle}>
@@ -795,13 +764,12 @@ const GooglePlacesScraper = () => {
               onClick={handleSearch}
               disabled={searching || !query.trim()}
             >
-              {searching ? '⏳ Searching…' : '🔍 Search'}
+              {searching ? 'Searching\u2026' : 'Search'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Stats bar */}
       {leads.length > 0 && (
         <div style={s.statsBar}>
           <div style={s.statCard('#64748b', '#f8fafc')}>
@@ -822,7 +790,7 @@ const GooglePlacesScraper = () => {
           </div>
           <div style={{ ...s.statCard('#7c3aed', '#faf5ff'), display: 'flex', flexDirection: 'column' as const, gap: '2px' }}>
             <div style={s.statNum('#7c3aed')}>{stats.pushable}</div>
-            <div style={s.statLabel}>Score ≥
+            <div style={s.statLabel}>Score &ge;
               <input
                 type="number"
                 value={minScore}
@@ -836,9 +804,8 @@ const GooglePlacesScraper = () => {
         </div>
       )}
 
-      {/* Results table */}
       {leadsLoading ? (
-        <div style={s.empty}>Loading…</div>
+        <div style={s.empty}>Loading\u2026</div>
       ) : leads.length === 0 ? (
         <div style={s.empty}>
           <div style={{ fontSize: '36px', marginBottom: '10px' }}>📍</div>
@@ -854,7 +821,7 @@ const GooglePlacesScraper = () => {
                 <th style={{ ...s.th, width: '14%' }}>Address</th>
                 <th style={{ ...s.th, width: '8%' }}>Website</th>
                 <th style={{ ...s.th, width: '22%' }}>Company Intel</th>
-                <th style={{ ...s.th, width: '22%' }}>Cocolevio Opportunity</th>
+                <th style={{ ...s.th, width: '22%' }}>Opportunity</th>
                 <th style={{ ...s.th, width: '8%' }}>Score</th>
                 <th style={{ ...s.th, width: '10%' }}>Status</th>
                 <th style={{ ...s.th, width: '6%' }}>AI</th>
@@ -867,27 +834,20 @@ const GooglePlacesScraper = () => {
 
                 return (
                   <tr key={lead.id} style={{ background: lead.pushedToLeads ? '#f0fdf4' : 'transparent' }}>
-                    {/* Name */}
                     <td style={s.td}>
                       <div style={{ fontWeight: 600, fontSize: '12px', color: '#0f172a' }}>{lead.name}</div>
                       {lead.searchQuery && <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '2px' }}>{lead.searchQuery}</div>}
                     </td>
-
-                    {/* Address */}
                     <td style={{ ...s.td, fontSize: '11px', color: '#64748b' }}>
                       {truncate(lead.businessAddress, 60)}
                     </td>
-
-                    {/* Website */}
                     <td style={s.td}>
                       {lead.website ? (
-                        <a href={lead.website} target="_blank" rel="noreferrer" style={{ color: '#3b82f6', fontSize: '11px' }}>🔗 Link</a>
-                      ) : <span style={{ color: '#cbd5e1', fontSize: '11px' }}>—</span>}
+                        <a href={lead.website} target="_blank" rel="noreferrer" style={{ color: '#3b82f6', fontSize: '11px' }}>Link</a>
+                      ) : <span style={{ color: '#cbd5e1', fontSize: '11px' }}>\u2014</span>}
                     </td>
-
-                    {/* Company Intel */}
                     <td style={s.td}>
-                      {analyzing && <div style={{ color: '#7c3aed', fontSize: '11px' }}>⏳ Researching…</div>}
+                      {analyzing && <div style={{ color: '#7c3aed', fontSize: '11px' }}>Researching\u2026</div>}
                       {!analyzing && lead.companySummary ? (
                         <div>
                           <div style={{ fontSize: '11px', color: '#374151', marginBottom: '4px' }}>{truncate(lead.companySummary, 100)}</div>
@@ -913,25 +873,21 @@ const GooglePlacesScraper = () => {
                             </div>
                           )}
                         </div>
-                      ) : !analyzing && <span style={{ color: '#94a3b8', fontSize: '11px' }}>—</span>}
+                      ) : !analyzing && <span style={{ color: '#94a3b8', fontSize: '11px' }}>\u2014</span>}
                     </td>
-
-                    {/* Cocolevio Opportunity */}
                     <td style={s.td}>
                       {!analyzing && lead.recommendedSolution ? (
                         <div>
                           <div style={{ display: 'flex', gap: '4px', alignItems: 'center', marginBottom: '4px', flexWrap: 'wrap' as const }}>
                             <span style={{ background: '#fee2e2', color: '#dc2626', borderRadius: '10px', padding: '1px 7px', fontSize: '10px', fontWeight: 700 }}>{lead.replacesSaas || '?'}</span>
-                            <span style={{ color: '#94a3b8', fontSize: '10px' }}>→</span>
+                            <span style={{ color: '#94a3b8', fontSize: '10px' }}>\u2192</span>
                             <span style={{ background: '#dcfce7', color: '#15803d', borderRadius: '10px', padding: '1px 7px', fontSize: '10px', fontWeight: 700 }}>{lead.recommendedSolution}</span>
                           </div>
                           {lead.pitch && <div style={{ fontSize: '11px', color: '#475569', fontStyle: 'italic' }}>{truncate(lead.pitch, 100)}</div>}
-                          {lead.estimatedSavings && <div style={{ fontSize: '11px', color: '#16a34a', fontWeight: 600, marginTop: '2px' }}>💰 Save {lead.estimatedSavings}</div>}
+                          {lead.estimatedSavings && <div style={{ fontSize: '11px', color: '#16a34a', fontWeight: 600, marginTop: '2px' }}>Save {lead.estimatedSavings}</div>}
                         </div>
-                      ) : !analyzing && <span style={{ color: '#94a3b8', fontSize: '11px' }}>—</span>}
+                      ) : !analyzing && <span style={{ color: '#94a3b8', fontSize: '11px' }}>\u2014</span>}
                     </td>
-
-                    {/* Score */}
                     <td style={{ ...s.td, textAlign: 'center' as const }}>
                       {lead.status !== 'PENDING' ? (
                         <div>
@@ -940,21 +896,17 @@ const GooglePlacesScraper = () => {
                           </div>
                           <span style={{ fontSize: '13px', fontWeight: 800, color: scoreColor(lead.opportunityScore) }}>{lead.opportunityScore}</span>
                         </div>
-                      ) : <span style={{ color: '#94a3b8', fontSize: '11px' }}>—</span>}
+                      ) : <span style={{ color: '#94a3b8', fontSize: '11px' }}>\u2014</span>}
                     </td>
-
-                    {/* Status */}
                     <td style={s.td}>
                       {lead.pushedToLeads ? (
-                        <span style={{ background: '#dcfce7', color: '#15803d', borderRadius: '12px', padding: '2px 7px', fontSize: '10px', fontWeight: 700 }}>✓ In CRM</span>
+                        <span style={{ background: '#dcfce7', color: '#15803d', borderRadius: '12px', padding: '2px 7px', fontSize: '10px', fontWeight: 700 }}>In CRM</span>
                       ) : lead.status === 'ANALYZED' ? (
                         <span style={{ background: '#dbeafe', color: '#1d4ed8', borderRadius: '12px', padding: '2px 7px', fontSize: '10px', fontWeight: 700 }}>Analyzed</span>
                       ) : (
                         <span style={{ background: '#fef9c3', color: '#b45309', borderRadius: '12px', padding: '2px 7px', fontSize: '10px', fontWeight: 700 }}>Pending</span>
                       )}
                     </td>
-
-                    {/* AI button */}
                     <td style={{ ...s.td, textAlign: 'center' as const }}>
                       {lead.status === 'PENDING' ? (
                         <button
@@ -963,10 +915,10 @@ const GooglePlacesScraper = () => {
                           disabled={analyzing}
                           title="Analyze with AI"
                         >
-                          {analyzing ? '⏳' : '🧠'}
+                          AI
                         </button>
                       ) : (
-                        <span style={{ color: '#94a3b8', fontSize: '11px' }}>✓</span>
+                        <span style={{ color: '#94a3b8', fontSize: '11px' }}>done</span>
                       )}
                     </td>
                   </tr>

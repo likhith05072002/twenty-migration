@@ -22,7 +22,6 @@ const handler = async (event: RoutePayload<Payload>) => {
   const { minScore = 60 } = event.body ?? {};
   const client = new CoreApiClient();
 
-  // 1. Find or create "google-places" lead list group
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const listsResult = await (client.query as any)({
     leadLists: {
@@ -46,7 +45,6 @@ const handler = async (event: RoutePayload<Payload>) => {
     groupId = existing.id;
     groupName = existing.name;
   } else {
-    // Create the group
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const created = await (client.mutation as any)({
       createLeadList: {
@@ -63,7 +61,6 @@ const handler = async (event: RoutePayload<Payload>) => {
     return { success: false, error: 'Could not find or create google-places lead group' };
   }
 
-  // 2. Fetch ANALYZED, not-pushed leads with score >= minScore
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const leadsResult = await (client.query as any)({
     googlePlaceLeads: {
@@ -104,7 +101,7 @@ const handler = async (event: RoutePayload<Payload>) => {
       success: true,
       pushed: 0,
       groupName,
-      message: `No analyzed leads with score ≥ ${minScore} to push.`,
+      message: `No analyzed leads with score >= ${minScore} to push.`,
     };
   }
 
@@ -121,7 +118,7 @@ const handler = async (event: RoutePayload<Payload>) => {
               url: lead.website ?? `https://www.google.com/search?q=${encodeURIComponent(lead.name)}`,
               category: 'COCOLEVIO',
               status: 'VERIFIED',
-              intent: lead.pitch ?? `${lead.recommendedSolution ?? 'CRM'} opportunity — replaces ${lead.replacesSaas ?? 'SaaS'} — Score: ${lead.opportunityScore}`,
+              intent: lead.pitch ?? `${lead.recommendedSolution ?? 'CRM'} opportunity - replaces ${lead.replacesSaas ?? 'SaaS'} - Score: ${lead.opportunityScore}`,
               foundDate: today,
               leadListId: groupId,
             },
@@ -131,7 +128,6 @@ const handler = async (event: RoutePayload<Payload>) => {
         },
       });
 
-      // Mark as pushed
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (client.mutation as any)({
         updateGooglePlaceLead: {
@@ -152,7 +148,7 @@ const handler = async (event: RoutePayload<Payload>) => {
     pushed: pushedCount,
     total: toPush.length,
     groupName,
-    message: `Pushed ${pushedCount} leads (score ≥ ${minScore}) to the "${groupName}" group.`,
+    message: `Pushed ${pushedCount} leads (score >= ${minScore}) to the "${groupName}" group.`,
   };
 };
 
