@@ -1,0 +1,107 @@
+import { defineObject, FieldType } from 'twenty-sdk/define';
+
+import {
+  CONNECTED_EMAIL_OBJECT_IDENTIFIER,
+  CONNECTED_EMAIL_ACCOUNT_NAME_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_ADDRESS_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_SMTP_HOST_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_SMTP_PORT_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_SMTP_USER_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_SMTP_PASS_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_IMAP_HOST_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_IMAP_PORT_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_PROVIDER_FIELD_IDENTIFIER,
+  CONNECTED_EMAIL_IS_ACTIVE_FIELD_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
+export default defineObject({
+  universalIdentifier: CONNECTED_EMAIL_OBJECT_IDENTIFIER,
+  nameSingular: 'connectedEmail',
+  namePlural: 'connectedEmails',
+  labelSingular: 'Connected Email',
+  labelPlural: 'Connected Emails',
+  icon: 'IconPlugConnected',
+  labelIdentifierFieldMetadataUniversalIdentifier:
+    CONNECTED_EMAIL_ACCOUNT_NAME_FIELD_IDENTIFIER,
+  fields: [
+    {
+      universalIdentifier: CONNECTED_EMAIL_ACCOUNT_NAME_FIELD_IDENTIFIER,
+      name: 'accountName',
+      type: FieldType.TEXT,
+      label: 'Account Name',
+      icon: 'IconTag',
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_ADDRESS_FIELD_IDENTIFIER,
+      name: 'emailAddress',
+      type: FieldType.TEXT,
+      label: 'Email Address',
+      icon: 'IconAt',
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_SMTP_HOST_FIELD_IDENTIFIER,
+      name: 'smtpHost',
+      type: FieldType.TEXT,
+      label: 'SMTP Host',
+      icon: 'IconServer',
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_SMTP_PORT_FIELD_IDENTIFIER,
+      name: 'smtpPort',
+      type: FieldType.NUMBER,
+      label: 'SMTP Port',
+      icon: 'IconHash',
+      defaultValue: 587,
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_SMTP_USER_FIELD_IDENTIFIER,
+      name: 'smtpUser',
+      type: FieldType.TEXT,
+      label: 'SMTP Username',
+      icon: 'IconUser',
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_SMTP_PASS_FIELD_IDENTIFIER,
+      name: 'smtpPass',
+      type: FieldType.TEXT,
+      label: 'SMTP Password',
+      icon: 'IconLock',
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_IMAP_HOST_FIELD_IDENTIFIER,
+      name: 'imapHost',
+      type: FieldType.TEXT,
+      label: 'IMAP Host',
+      icon: 'IconServer',
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_IMAP_PORT_FIELD_IDENTIFIER,
+      name: 'imapPort',
+      type: FieldType.NUMBER,
+      label: 'IMAP Port',
+      icon: 'IconHash',
+      defaultValue: 993,
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_PROVIDER_FIELD_IDENTIFIER,
+      name: 'provider',
+      type: FieldType.SELECT,
+      label: 'Provider',
+      icon: 'IconBuildingSkyscraper',
+      options: [
+        { label: 'Gmail', value: 'GMAIL', color: 'red', position: 0 },
+        { label: 'Outlook', value: 'OUTLOOK', color: 'blue', position: 1 },
+        { label: 'Other', value: 'OTHER', color: 'gray', position: 2 },
+      ],
+      defaultValue: "'GMAIL'",
+    },
+    {
+      universalIdentifier: CONNECTED_EMAIL_IS_ACTIVE_FIELD_IDENTIFIER,
+      name: 'isActive',
+      type: FieldType.BOOLEAN,
+      label: 'Active',
+      icon: 'IconCircleCheck',
+      defaultValue: true,
+    },
+  ],
+});
