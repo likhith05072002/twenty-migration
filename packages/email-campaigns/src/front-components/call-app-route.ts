@@ -39,6 +39,7 @@ export async function callAppRoute(
     method: 'POST',
     headers,
     body: JSON.stringify(body),
+    credentials: 'include',
   });
 
   if (!res.ok) {
@@ -46,5 +47,38 @@ export async function callAppRoute(
     throw new Error(extractErrorMessage(text, res.status));
   }
 
-  return res.json();
+  const text = await res.text();
+  if (!text) return {};
+  return JSON.parse(text);
+}
+
+// Direct GraphQL query — bypasses app routes, uses browser session auth
+export async function queryGraphQL(gqlQuery: string): Promise<unknown> {
+  const apiUrl = getEnv('TWENTY_API_URL') ?? '';
+  const token = getEnv('TWENTY_APP_ACCESS_TOKEN');
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`${apiUrl}/graphql`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ query: gqlQuery }),
+    credentials: 'include',
+  });
+
+  if (!res.ok) {
+    throw new Error(`GraphQL error: ${res.status}`);
+  }
+
+  const data = (await res.json()) as { data?: unknown; errors?: Array<{ message: string }> };
+  if (data.errors?.length) {
+    throw new Error(data.errors[0].message);
+  }
+  return data.data;
 }

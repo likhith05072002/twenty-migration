@@ -12,6 +12,7 @@ import {
   SMTP_PASS_VARIABLE_IDENTIFIER,
   DEFAULT_FROM_NAME_VARIABLE_IDENTIFIER,
   DEFAULT_FROM_EMAIL_VARIABLE_IDENTIFIER,
+  GOOGLE_MAPS_API_KEY_VARIABLE_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
 export default defineApplication({
@@ -44,13 +45,21 @@ export default defineApplication({
     },
     DEFAULT_FROM_NAME: {
       universalIdentifier: DEFAULT_FROM_NAME_VARIABLE_IDENTIFIER,
-      description: 'Default sender name for outgoing emails',
+      description:
+        'Default sender name for outgoing emails (e.g. "Your Company")',
       isSecret: false,
     },
     DEFAULT_FROM_EMAIL: {
       universalIdentifier: DEFAULT_FROM_EMAIL_VARIABLE_IDENTIFIER,
-      description: 'Default sender email address for outgoing emails',
+      description:
+        'Default sender email address for outgoing emails (e.g. hello@yourcompany.com)',
       isSecret: false,
+    },
+    GOOGLE_MAPS_API_KEY: {
+      universalIdentifier: GOOGLE_MAPS_API_KEY_VARIABLE_IDENTIFIER,
+      description:
+        'Google Maps API key for Google Places Text Search and Geocoding (requires Places API + Geocoding API enabled)',
+      isSecret: true,
     },
   },
 });

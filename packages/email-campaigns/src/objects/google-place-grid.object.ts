@@ -1,0 +1,103 @@
+import { defineObject, FieldType } from 'twenty-sdk/define';
+
+import {
+  GOOGLE_PLACE_GRID_OBJECT_IDENTIFIER,
+  GOOGLE_PLACE_GRID_CITY_NAME_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_GRID_REF_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_CENTER_LAT_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_CENTER_LNG_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_BOUNDS_NORTH_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_BOUNDS_SOUTH_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_BOUNDS_EAST_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_BOUNDS_WEST_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_STATUS_FIELD_IDENTIFIER,
+  GOOGLE_PLACE_GRID_PLACES_FOUND_FIELD_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+
+export default defineObject({
+  universalIdentifier: GOOGLE_PLACE_GRID_OBJECT_IDENTIFIER,
+  nameSingular: 'googlePlaceGrid',
+  namePlural: 'googlePlaceGrids',
+  labelSingular: 'Google Place Grid',
+  labelPlural: 'Google Place Grids',
+  icon: 'IconGridDots',
+  labelIdentifierFieldMetadataUniversalIdentifier: GOOGLE_PLACE_GRID_CITY_NAME_FIELD_IDENTIFIER,
+  fields: [
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_CITY_NAME_FIELD_IDENTIFIER,
+      name: 'cityName',
+      type: FieldType.TEXT,
+      label: 'City Name',
+      icon: 'IconBuilding',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_GRID_REF_FIELD_IDENTIFIER,
+      name: 'gridRef',
+      type: FieldType.TEXT,
+      label: 'Grid Ref',
+      icon: 'IconHash',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_CENTER_LAT_FIELD_IDENTIFIER,
+      name: 'centerLat',
+      type: FieldType.NUMBER,
+      label: 'Center Lat',
+      icon: 'IconMapPin',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_CENTER_LNG_FIELD_IDENTIFIER,
+      name: 'centerLng',
+      type: FieldType.NUMBER,
+      label: 'Center Lng',
+      icon: 'IconMapPin',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_BOUNDS_NORTH_FIELD_IDENTIFIER,
+      name: 'boundsNorth',
+      type: FieldType.NUMBER,
+      label: 'Bounds North',
+      icon: 'IconArrowUp',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_BOUNDS_SOUTH_FIELD_IDENTIFIER,
+      name: 'boundsSouth',
+      type: FieldType.NUMBER,
+      label: 'Bounds South',
+      icon: 'IconArrowDown',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_BOUNDS_EAST_FIELD_IDENTIFIER,
+      name: 'boundsEast',
+      type: FieldType.NUMBER,
+      label: 'Bounds East',
+      icon: 'IconArrowRight',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_BOUNDS_WEST_FIELD_IDENTIFIER,
+      name: 'boundsWest',
+      type: FieldType.NUMBER,
+      label: 'Bounds West',
+      icon: 'IconArrowLeft',
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_STATUS_FIELD_IDENTIFIER,
+      name: 'status',
+      type: FieldType.SELECT,
+      label: 'Status',
+      icon: 'IconCircleCheck',
+      options: [
+        { label: 'Available', value: 'AVAILABLE', color: 'green', position: 0 },
+        { label: 'Searched', value: 'SEARCHED', color: 'blue', position: 1 },
+      ],
+      defaultValue: "'AVAILABLE'",
+    },
+    {
+      universalIdentifier: GOOGLE_PLACE_GRID_PLACES_FOUND_FIELD_IDENTIFIER,
+      name: 'placesFound',
+      type: FieldType.NUMBER,
+      label: 'Places Found',
+      icon: 'IconBuildingStore',
+      defaultValue: 0,
+    },
+  ],
+});
