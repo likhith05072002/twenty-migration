@@ -54,6 +54,8 @@ export default defineObject({
       type: FieldType.RELATION,
       label: 'Leads',
       icon: 'IconUser',
+      relationTargetObjectMetadataUniversalIdentifier: LEAD_OBJECT_IDENTIFIER,
+      relationTargetFieldMetadataUniversalIdentifier: LEAD_LIST_RELATION_FIELD_IDENTIFIER,
       universalSettings: {
         relationType: 'ONE_TO_MANY',
         targetObjectUniversalIdentifier: LEAD_OBJECT_IDENTIFIER,

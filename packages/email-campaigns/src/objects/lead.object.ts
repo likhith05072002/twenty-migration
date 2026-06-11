@@ -72,6 +72,8 @@ export default defineObject({
       type: FieldType.RELATION,
       label: 'Lead List',
       icon: 'IconUsers',
+      relationTargetObjectMetadataUniversalIdentifier: LEAD_LIST_OBJECT_IDENTIFIER,
+      relationTargetFieldMetadataUniversalIdentifier: LEADS_ON_LIST_FIELD_IDENTIFIER,
       universalSettings: {
         relationType: 'MANY_TO_ONE',
         joinColumnName: 'leadListId',
